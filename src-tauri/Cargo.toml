@@ -1,0 +1,28 @@
+[package]
+name = "zoodsip"
+version = "0.1.0"
+description = "zoodsip — host Tauri"
+edition.workspace = true
+license.workspace = true
+
+
+[lib]
+name = "zoodsip_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["macos-private-api"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+anyhow = "1"
+
+pjsua-rs = { path = "../crates/pjsua-rs", optional = true }
+
+[features]
+default = []
+real-sip = ["dep:pjsua-rs"]

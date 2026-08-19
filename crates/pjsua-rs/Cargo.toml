@@ -1,0 +1,10 @@
+[package]
+name = "pjsua-rs"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "Bindings Rust seguros para a API C do PJSUA (PJSIP)."
+
+[build-dependencies]
+bindgen = "0.70"
+pkg-config = "0.3"

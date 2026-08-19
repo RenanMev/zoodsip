@@ -1,0 +1,41 @@
+# Ambiente de teste local (Asterisk).
+#
+# Uso:
+#   docker compose -f docker/asterisk/docker-compose.yml up -d
+#   docker compose -f docker/asterisk/docker-compose.yml logs -f
+#
+# Aceite: um softphone de terceiro (Zoiper, MicroSIP, Linphone) registra em
+# 127.0.0.1:5060 com usuario/senha 1001/1001 e liga para 1002 com audio.
+# Para validar audio com um unico softphone, disque 600 (eco).
+#
+# Duas armadilhas de Docker estao tratadas aqui e nos .conf:
+#   1. Faixa RTP: conf/rtp.conf estreita para 10000-10020, porque o Docker
+#      publica porta a porta — publicar 10 001 portas UDP trava a subida.
+#   2. IP na SDP: conf/pjsip.conf declara external_media_address e
+#      external_signaling_address = 127.0.0.1, senao o Asterisk anuncia o IP
+#      interno do container, o SIP registra normalmente e o audio nao passa.
+#      A subrede fixa abaixo e o que torna o local_net dos transports valido.
+
+services:
+  asterisk:
+    image: andrius/asterisk:20.20.1_debian-trixie
+    container_name: zoodsip-asterisk
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5060:5060/udp"
+      - "127.0.0.1:5060:5060/tcp"
+      - "127.0.0.1:10000-10020:10000-10020/udp"
+    volumes:
+      - ./conf/pjsip.conf:/etc/asterisk/pjsip.conf:ro
+      - ./conf/extensions.conf:/etc/asterisk/extensions.conf:ro
+      - ./conf/rtp.conf:/etc/asterisk/rtp.conf:ro
+    networks:
+      zoodsip:
+        ipv4_address: 172.28.0.10
+
+networks:
+  zoodsip:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
